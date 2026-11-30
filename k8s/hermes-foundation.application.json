@@ -9,7 +9,7 @@
     "project": "default",
     "source": {
       "repoURL": "git@github.com:egyhaty/hermes-assistant.git",
-      "targetRevision": "89c0c6deea293a82315a12f80cd461ae32c41364",
+      "targetRevision": "0626139e1c9a26b642564926d123fcf35346441a",
       "path": "deploy"
     },
     "destination": {
