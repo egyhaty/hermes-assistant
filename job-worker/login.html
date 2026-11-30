@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دخول · وظائف هرمز</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;background:#f4f1e9;color:#202921;font:16px system-ui,sans-serif}
+body{margin:0;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+aside{background:#202e23;color:#f4f1e9;padding:clamp(28px,6vw,96px);display:flex;flex-direction:column;justify-content:space-between;gap:60px}
+.wordmark{font:500 26px Georgia,serif;letter-spacing:.14em;direction:ltr;text-align:right}
+aside h2{font-size:clamp(36px,6vw,88px);line-height:1.14;margin:0;max-width:550px;font-weight:650}
+aside p{color:#d7dece;margin:18px 0 0;line-height:1.7}
+main{align-self:center;width:min(100%,540px);padding:48px clamp(24px,6vw,80px);margin:auto}
+h1{font-size:clamp(28px,4vw,46px);line-height:1.2;margin:0 0 12px}
+p{margin:0 0 30px;color:#4f5b50;line-height:1.65}
+form{display:grid;gap:18px}
+label{display:grid;gap:7px;font-weight:650}
+input,button{width:100%;font:inherit;min-height:48px;border-radius:4px;padding:11px 13px}
+input{background:#fffdf8;border:1px solid #acae9e;color:#202921}
+button{border:1px solid #202e23;background:#202e23;color:#fffdf8;font-weight:700;cursor:pointer}
+button:hover{background:#364b38}
+:focus-visible{outline:3px solid #8b4a22;outline-offset:3px}
+.error{border-inline-start:3px solid #9e3829;color:#8a3025;padding:9px 13px;margin:0 0 18px;background:#f7e5dc}
+[hidden]{display:none!important}
+@media(max-width:680px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{gap:28px;padding:26px 24px}aside h2{font-size:32px}aside p{margin:5px 0 0}main{align-self:start;padding-top:36px}}
+</style>
+<aside aria-label="هرمز للوظائف"><div class="wordmark">Hermes</div><div><h2>متابعة الوظائف</h2><p>البحث، الطلبات، وحسابات مواقع التوظيف.</p></div></aside>
+<main>
+<h1>تسجيل الدخول</h1>
+<p>استخدم حساب لوحة هرمز.</p>
+<p class="error" role="alert" hidden>اسم المستخدم أو كلمة المرور غير صحيحة.</p>
+<form method="post" action="/jobs/login">
+<label>اسم المستخدم<input name="username" dir="auto" autocomplete="username" autocapitalize="none" required></label>
+<label>كلمة المرور<input name="password" dir="auto" type="password" autocomplete="current-password" required></label>
+<button type="submit">دخول</button>
+</form>
+</main>
+</html>

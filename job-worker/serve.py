@@ -64,7 +64,7 @@ def check_password(request):
   actual=hashlib.scrypt(p.encode(),salt=base64.b64decode(fields[4]),n=16384,r=8,p=1,dklen=32)
   return hmac.compare_digest(u,os.environ['USERNAME']) and hmac.compare_digest(actual,base64.b64decode(fields[5]))
  except Exception:return False
-LOGIN_HTML='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>دخول لوحة الوظائف</title><body style="max-width:440px;margin:80px auto;font:20px sans-serif"><h1>لوحة تقديم الوظائف</h1><p>ادخل بنفس اسم المستخدم وكلمة مرور لوحة هرمز.</p><form method="post" action="/jobs/login"><label>اسم المستخدم<input name="username" value="karem" autocomplete="username" required></label><br><label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label><br><button>دخول</button></form><p>بيانات دخول LinkedIn تُكتب داخل المتصفح البعيد بعد الدخول هنا.</p></body></html>'
+LOGIN_HTML=Path(__file__).with_name('login.html').read_text(encoding='utf-8')
 ATTEMPTS={}
 SESSIONS={}
 def has_session(request):
@@ -143,7 +143,7 @@ async def handle(request):
   check=types.SimpleNamespace(headers={'Authorization':'Basic '+base64.b64encode((u+':'+p).encode()).decode()})
   if not await asyncio.to_thread(check_password,check):
    ATTEMPTS[peer]=history+[now]
-   return web.Response(text=LOGIN_HTML.replace('<h1>','<p>بيانات الدخول غير صحيحة.</p><h1>',1),content_type='text/html',status=401,headers={'Cache-Control':'no-store'})
+   return web.Response(text=LOGIN_HTML.replace('role="alert" hidden','role="alert"',1),content_type='text/html',status=401,headers={'Cache-Control':'no-store'})
   session=secrets.token_urlsafe(32)
   for key,expiry in list(SESSIONS.items()):
    if expiry<time.time():SESSIONS.pop(key,None)

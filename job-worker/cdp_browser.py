@@ -1,5 +1,6 @@
 """Small loopback-only CDP client for the worker's normal persistent Chromium."""
 import json
+import logging
 import time
 import urllib.parse
 import urllib.request
@@ -21,14 +22,22 @@ class BrowserPage:
         with urllib.request.urlopen('http://127.0.0.1:9222/json', timeout=5) as response:
             pages = json.load(response)
         page = next((p for p in pages if p.get('type') == 'page' and urllib.parse.urlsplit(p.get('url', '')).hostname == host), None)
+        self.owned_page_id = None
         if page is None:
             req = urllib.request.Request('http://127.0.0.1:9222/json/new?' + urllib.parse.quote('https://' + host + '/', safe=''), method='PUT')
             with urllib.request.urlopen(req, timeout=5) as response:
                 page = json.load(response)
-        ws_url = urllib.parse.urlsplit(page['webSocketDebuggerUrl'])
-        if ws_url.hostname not in ('127.0.0.1', 'localhost') or ws_url.port != 9222:
-            raise ValueError('Unexpected debugging endpoint')
-        self.ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=25, suppress_origin=True)
+            self.owned_page_id = page['id']
+        try:
+            ws_url = urllib.parse.urlsplit(page['webSocketDebuggerUrl'])
+            if ws_url.hostname not in ('127.0.0.1', 'localhost') or ws_url.port != 9222:
+                raise ValueError('Unexpected debugging endpoint')
+            self.ws = websocket.create_connection(
+                page['webSocketDebuggerUrl'], timeout=25, suppress_origin=True
+            )
+        except Exception:
+            self._close_owned_page()
+            raise
         self.seq = 0
 
     def call(self, method, **params):
@@ -78,5 +87,23 @@ class BrowserPage:
             time.sleep(1)
         return False
 
+    def _close_owned_page(self):
+        page_id = self.owned_page_id
+        self.owned_page_id = None
+        if page_id is None:
+            return
+        endpoint = 'http://127.0.0.1:9222/json/close/' + urllib.parse.quote(page_id, safe='')
+        try:
+            with urllib.request.urlopen(endpoint, timeout=5):
+                pass
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                logging.getLogger(__name__).warning('Could not close worker-owned tab: %s', error)
+        except OSError as error:
+            logging.getLogger(__name__).warning('Could not close worker-owned tab: %s', error)
+
     def close(self):
-        self.ws.close()
+        try:
+            self.ws.close()
+        finally:
+            self._close_owned_page()
