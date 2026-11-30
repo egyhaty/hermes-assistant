@@ -51,7 +51,7 @@
             "containers": [
               {
                 "name": "jobs",
-                "image": "ghcr.io/egyhaty/hermes-assistant-jobs@sha256:3df5d53b64fabceb033812fe9877f027f4c16ed4af0a0b60c582eb11b7e1247b",
+                "image": "ghcr.io/egyhaty/hermes-assistant-jobs@sha256:9d316bca52d5965e41cb01363b4baedfa7d687cdfee45486fe08a348c7e29905",
                 "env": [
                   {
                     "name": "JOB_RUN_SECONDS",
@@ -467,7 +467,7 @@
                 "containers": [
                   {
                     "name": "scheduler",
-                    "image": "ghcr.io/egyhaty/hermes-assistant-jobs@sha256:3df5d53b64fabceb033812fe9877f027f4c16ed4af0a0b60c582eb11b7e1247b",
+                    "image": "ghcr.io/egyhaty/hermes-assistant-jobs@sha256:9d316bca52d5965e41cb01363b4baedfa7d687cdfee45486fe08a348c7e29905",
                     "command": [
                       "python",
                       "/opt/worker/scheduler.py"
