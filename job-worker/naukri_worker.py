@@ -15,7 +15,7 @@ from application_journal import Journal
 from cdp_browser import BrowserPage
 from job_matching import screen
 from job_sources import Store, canonical_url, is_uae, search_url
-from naukri_adapter import already_applied, inspect_job, submit
+from naukri_adapter import ListingRedirected, already_applied, inspect_job, submit
 from worker_guard import profile_ready_error
 
 DATA = Path(os.environ.get('JOB_DATA', '/data'))
@@ -161,6 +161,11 @@ def run(check=False, execute=False, terms=None, source='naukrigulf', track='devo
                     state['skipped'] += 1; state_write(state); continue
                 try:
                     job = inspect_job(page, candidate['url'])
+                except ListingRedirected as error:
+                    journal.review(candidate, digest, False, str(error))
+                    state['skipped'] += 1
+                    state_write(state)
+                    continue
                 except RuntimeError as error:
                     if 'no application attempted' not in str(error).lower() and 'job layout unavailable' not in str(error).lower():
                         raise

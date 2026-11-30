@@ -7,6 +7,10 @@ from job_sources import canonical_url
 SUCCESS = re.compile(r'You have successfully applied to', re.I)
 
 
+class ListingRedirected(RuntimeError):
+    """The original listing could not be reviewed at its expected URL."""
+
+
 def inspect_job(page, url):
     url = canonical_url('naukrigulf', url)
     if not url:
@@ -22,7 +26,7 @@ def inspect_job(page, url):
         data['title'] = title_lines[0]
         data['company'] = data['company'] or title_lines[1]
     if canonical_url('naukrigulf', data['url']) != url:
-        raise RuntimeError('The browser left the reviewed job URL')
+        raise ListingRedirected('Listing redirected away from its expected URL; no application attempted')
     if not data['title'] or not data['description']:
         raise RuntimeError('Job layout unavailable; no application attempted')
     data['source'] = 'naukrigulf'
